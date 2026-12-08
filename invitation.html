@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Happy Birthday!</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { min-height: 100vh; overflow-x: hidden; font-family: Georgia, serif; background: #000; color: #fff; text-align: center; transition: background 1.2s; }
+  body.party { background: linear-gradient(160deg, #2b1055, #7597de 130%); }
+  canvas { position: fixed; inset: 0; pointer-events: none; z-index: 50; }
+  .heart { position: fixed; bottom: -40px; font-size: 22px; animation: up linear forwards; z-index: 1; }
+  @keyframes up { to { transform: translateY(-115vh) rotate(25deg); opacity: 0; } }
+
+  .screen { display: none; min-height: 100vh; padding: 36px 18px; flex-direction: column; align-items: center; justify-content: center; gap: 20px; position: relative; z-index: 2; }
+  .screen.active { display: flex; animation: fade .9s ease; }
+  @keyframes fade { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  h1 { font-size: clamp(1.8rem, 7vw, 3.4rem); text-shadow: 0 3px 14px rgba(0,0,0,.35); }
+  .sub { font-size: 1.1rem; opacity: .9; }
+  button { font: inherit; font-size: 1.05rem; padding: 13px 28px; border: 0; border-radius: 40px; cursor: pointer; background: linear-gradient(135deg, #ff6fa5, #ff9a76); color: #fff; box-shadow: 0 6px 20px rgba(0,0,0,.3); transition: transform .2s; }
+  button:hover { transform: scale(1.07); }
+  button.ghost { background: transparent; border: 1px solid #fff8; box-shadow: none; font-size: .9rem; padding: 8px 18px; }
+
+  /* big flowers */
+  #garden { position: fixed; left: 0; right: 0; bottom: 0; height: 0; z-index: 0; pointer-events: none; }
+  .fl { position: absolute; bottom: -12px; transform-origin: bottom center; animation: grow 2s cubic-bezier(.2, 1.3, .4, 1) backwards; }
+  .sw { position: relative; transform-origin: bottom center; animation: sway 4s ease-in-out infinite alternate; }
+  .stem { position: absolute; left: 50%; bottom: 0; width: 9px; margin-left: -4px; background: linear-gradient(#3fae5a, #26703c); border-radius: 5px; }
+  .leaf { position: absolute; width: 46px; height: 24px; background: #35a352; border-radius: 0 100% 0 100%; }
+  .sw svg { position: absolute; left: 50%; transform: translateX(-50%); filter: drop-shadow(0 6px 10px rgba(0,0,0,.35)); }
+  @keyframes grow { from { transform: scale(0); opacity: 0; } }
+  @keyframes sway { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+
+  /* fake hacker boot */
+  #s0 { background: #000; align-items: flex-start; justify-content: flex-start; font-family: "Courier New", monospace; color: #3dff7a; text-align: left; font-size: 1rem; }
+  #term { white-space: pre-wrap; line-height: 1.7; }
+  #s0.crash { animation: glitch .15s infinite; color: #ff3b3b; }
+  @keyframes glitch { 0% { transform: translate(0); filter: none; } 25% { transform: translate(-6px, 3px); filter: hue-rotate(90deg); } 50% { transform: translate(5px, -4px); } 75% { transform: translate(-3px, -2px); filter: invert(1); } 100% { transform: translate(0); } }
+
+  /* password */
+  input { font: inherit; font-size: 1.4rem; text-align: center; padding: 12px; width: 220px; border-radius: 14px; border: 2px solid #fff6; background: #ffffff18; color: #fff; letter-spacing: 6px; }
+  input:focus { outline: none; border-color: #ff9a76; }
+  .shake { animation: shake .4s; }
+  @keyframes shake { 25% { transform: translateX(-10px); } 75% { transform: translateX(10px); } }
+  #msg { min-height: 1.5em; color: #ffb3c6; }
+
+  /* reasons */
+  .cards { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; max-width: 760px; }
+  .card { width: 210px; height: 140px; perspective: 800px; cursor: pointer; }
+  .card > div { position: relative; width: 100%; height: 100%; transition: transform .7s; transform-style: preserve-3d; }
+  .card.flip > div { transform: rotateY(180deg); }
+  .face { position: absolute; inset: 0; backface-visibility: hidden; border-radius: 16px; display: flex; align-items: center; justify-content: center; padding: 14px; box-shadow: 0 8px 22px rgba(0,0,0,.35); }
+  .front { background: linear-gradient(135deg, #ff6fa5, #ff9a76); font-size: 2rem; }
+  .back { background: #fffaf0; color: #4a3b2a; transform: rotateY(180deg); font-size: 1rem; line-height: 1.4; }
+
+  /* catch-the-hearts game */
+  #arena { position: relative; width: min(92vw, 520px); height: min(58vh, 440px); border: 2px solid #fff5; border-radius: 18px; overflow: hidden; background: #ffffff14; touch-action: none; cursor: none; }
+  .basket { position: absolute; bottom: 6px; font-size: 3rem; transform: translateX(-50%); }
+  .fh { position: absolute; font-size: 2rem; transform: translateX(-50%); }
+
+  /* cake */
+  .cake { position: relative; width: 240px; height: 190px; margin-top: 50px; }
+  .layer { position: absolute; left: 50%; transform: translateX(-50%); border-radius: 10px; }
+  .l1 { bottom: 0; width: 240px; height: 70px; background: #f7a8c4; }
+  .l2 { bottom: 70px; width: 180px; height: 60px; background: #ffd1dc; }
+  .drip { position: absolute; bottom: 124px; left: 50%; transform: translateX(-50%); width: 180px; height: 14px; background: #fff; border-radius: 10px; }
+  .candle { position: absolute; bottom: 130px; width: 10px; height: 38px; background: repeating-linear-gradient(45deg, #fff 0 6px, #7ad0ff 6px 12px); border-radius: 3px; }
+  .flame { position: absolute; top: -22px; left: -2px; width: 14px; height: 22px; background: radial-gradient(#fff6a0, #ffb347 60%, transparent 70%); border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; animation: flick .25s infinite alternate; }
+  .out .flame { display: none; }
+  @keyframes flick { to { transform: scale(1.12, .92) rotate(4deg); } }
+
+  /* letter + coupons */
+  .paper { background: #fffaf0; color: #4a3b2a; max-width: 620px; width: 100%; padding: 34px 28px; border-radius: 6px; box-shadow: 0 12px 40px rgba(0,0,0,.4); text-align: left; line-height: 1.8; font-size: 1.08rem; white-space: pre-wrap; font-family: "Segoe Script", "Brush Script MT", cursive, Georgia, serif; min-height: 160px; }
+  .cursor::after { content: "|"; animation: blink .8s infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  #more { display: none; flex-direction: column; align-items: center; gap: 18px; }
+  .coupon { background: #fff7d6; color: #5a4300; border: 3px dashed #d4a017; border-radius: 12px; padding: 16px 22px; width: 260px; cursor: pointer; font-size: 1rem; }
+  .coupon.hidden-c { background: repeating-linear-gradient(45deg, #c9c9c9 0 10px, #b5b5b5 10px 20px); color: #666; }
+  #photos img { width: 150px; height: 150px; object-fit: cover; border-radius: 12px; border: 4px solid #fff; margin: 6px; box-shadow: 0 6px 18px rgba(0,0,0,.4); transform: rotate(-3deg); }
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<div id="garden"></div>
+
+<section class="screen active" id="s0"><div id="term"></div></section>
+
+<section class="screen" id="s1">
+  <h1>🔒 Secret password</h1>
+  <p class="sub" id="hint"></p>
+  <input id="pw" maxlength="12" autocomplete="off">
+  <button onclick="checkPw()">Unlock</button>
+  <p id="msg"></p>
+</section>
+
+<section class="screen" id="s2">
+  <h1>Reasons I love you 💌</h1>
+  <p class="sub">Tap each card</p>
+  <div class="cards" id="cards"></div>
+  <button id="toCake" style="display:none" onclick="go('sg')">Next surprise 🎮</button>
+</section>
+
+<section class="screen" id="sg">
+  <h1>Catch the hearts! 💗</h1>
+  <p class="sub" id="score">Move your mouse or finger to catch 10 hearts</p>
+  <div id="arena"></div>
+</section>
+
+<section class="screen" id="s3">
+  <h1>Make a wish… 🌟</h1>
+  <p class="sub" id="blowtxt">Blow into your mic to blow out the candles!</p>
+  <div class="cake" id="cake">
+    <div class="layer l1"></div><div class="layer l2"></div><div class="drip"></div>
+    <div class="candle" style="left:78px"><div class="flame"></div></div>
+    <div class="candle" style="left:115px"><div class="flame"></div></div>
+    <div class="candle" style="left:152px"><div class="flame"></div></div>
+  </div>
+  <button class="ghost" onclick="blowOut()">Or just tap here</button>
+</section>
+
+<section class="screen" id="s4">
+  <h1 id="hbd"></h1>
+  <div class="paper cursor" id="letter"></div>
+  <div id="more">
+    <h1>One more thing… 🎁</h1>
+    <div id="photos"></div>
+    <p class="sub">Tap to scratch your birthday coupons</p>
+    <div id="coupons"></div>
+    <button onclick="fireworks()">Fireworks! 🎆</button>
+  </div>
+</section>
+
+<script>
+  /* ============ EDIT THESE ============ */
+  const HIS_NAME  = "Matttiee";
+  const YOUR_NAME = "Janeeyy";          // <- your name
+  const PASSWORD  = "0410";               // <- secret password (e.g. your anniversary MMDD)
+  const HINT      = "Hint: the day we became us 💕 (4 numbers, MMDD)";
+  const REASONS = [
+    "Your smile makes my whole day better.",
+    "You always make me laugh, even on bad days.",
+    "You make me feel safe and loved.",
+    "You’re my favorite person to talk to."
+  ];
+  const COUPONS = [
+    "🎬 One movie night, you pick the movie",
+    "🍕 One date, my treat",
+    "🤗 One extra-long hug, any time"
+  ];
+  const PHOTOS = [];   // optional, e.g. ["us1.jpg", "us2.jpg"] (put the pictures in the same folder)
+  const LETTER = `Dear ${HIS_NAME},
+
+Happy Birthday, my bbbb! 🎉
+
+Today is all about you. I wanted to make something special just for you, so I built this with my own code, thinking of you the whole time.
+
+Thank you for being you: for making me laugh, for being there on my good days and bad days, and for making every ordinary day feel special.
+
+I hope this year brings you everything you wish for: happiness, success, good health, and lots of love.
+
+And also sorry sad bbb if sometime sige kog maldita nimo huhuhu i hope 
+okay raka aning surprise nako bbbb hehehhe
+
+I’m so proud of you and so grateful to be with you.
+
+I love you so much. 💖
+
+Forever yours,
+${YOUR_NAME}`;
+  /* ==================================== */
+
+  const $ = id => document.getElementById(id);
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  function go(id) { document.querySelectorAll(".screen").forEach(s => s.classList.remove("active")); $(id).classList.add("active"); if (id === "s3") listenMic(); if (id === "sg") startGame(); }
+
+  /* ---- catch the hearts game ---- */
+  function startGame() {
+    const A = $("arena"); A.innerHTML = ""; let caught = 0, x = A.clientWidth / 2, hearts = [], done = false;
+    const bk = document.createElement("div"); bk.className = "basket"; bk.textContent = "🧺"; A.appendChild(bk);
+    const place = () => bk.style.left = x + "px"; place();
+    A.onpointermove = e => { x = Math.max(30, Math.min(A.clientWidth - 30, e.clientX - A.getBoundingClientRect().left)); place(); };
+    const spawn = setInterval(() => {
+      if (done) return; const h = document.createElement("div"); h.className = "fh"; h.textContent = ["💖", "💗", "💕"][Math.floor(Math.random() * 3)];
+      const o = { el: h, x: 30 + Math.random() * (A.clientWidth - 60), y: -30, v: 2.5 + Math.random() * 2.5 }; h.style.left = o.x + "px"; A.appendChild(h); hearts.push(o);
+    }, 650);
+    (function loop() {
+      if (done) return;
+      hearts.forEach(o => { o.y += o.v; o.el.style.top = o.y + "px";
+        if (o.y > A.clientHeight - 70 && o.y < A.clientHeight - 20 && Math.abs(o.x - x) < 50) { o.hit = true; caught++; $("score").textContent = `Caught: ${caught} / 10`; }
+        if (o.hit || o.y > A.clientHeight) o.el.remove(); });
+      hearts = hearts.filter(o => !o.hit && o.y <= A.clientHeight);
+      if (caught >= 10) { done = true; clearInterval(spawn); $("score").textContent = "You did it! 💖"; burst(200); setTimeout(() => go("s3"), 1300); return; }
+      requestAnimationFrame(loop);
+    })();
+  }
+
+  /* ---- confetti + fireworks ---- */
+  const cv = $("fx"), cx = cv.getContext("2d"); let bits = [];
+  const fit = () => { cv.width = innerWidth; cv.height = innerHeight; }; fit(); addEventListener("resize", fit);
+  function burst(n) { for (let i = 0; i < n; i++) bits.push({ x: innerWidth / 2, y: innerHeight / 2.5, vx: (Math.random() - .5) * 16, vy: Math.random() * -14 - 3, s: 5 + Math.random() * 6, c: `hsl(${Math.random() * 360},90%,65%)`, r: Math.random() * 6, g: .35, life: 400 }); }
+  function fireworks() { for (let k = 0; k < 6; k++) setTimeout(() => {
+    const x = 100 + Math.random() * (innerWidth - 200), y = 80 + Math.random() * innerHeight / 2, h = Math.random() * 360;
+    for (let i = 0; i < 70; i++) { const a = Math.random() * 6.283, v = 2 + Math.random() * 6; bits.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, s: 4, c: `hsl(${h},100%,65%)`, r: 0, g: .06, life: 70 }); } }, k * 350); }
+  (function tick() {
+    cx.clearRect(0, 0, cv.width, cv.height);
+    bits.forEach(b => { b.x += b.vx; b.y += b.vy; b.vy += b.g; b.r += .2; b.life--; cx.save(); cx.translate(b.x, b.y); cx.rotate(b.r); cx.globalAlpha = Math.min(1, b.life / 30); cx.fillStyle = b.c; cx.fillRect(-b.s / 2, -b.s / 2, b.s, b.s * .6); cx.restore(); });
+    bits = bits.filter(b => b.life > 0 && b.y < cv.height + 20); requestAnimationFrame(tick);
+  })();
+
+  /* ---- big flowers ---- */
+  function bloomSVG(s, petal, center) {
+    let p = ""; for (let i = 0; i < 10; i++) p += `<ellipse cx="50" cy="21" rx="11" ry="21" fill="${petal}" stroke="#0002" transform="rotate(${i * 36} 50 50)"/>`;
+    return `<svg width="${s}" height="${s}" viewBox="0 0 100 100" style="top:${-s / 2}px">${p}<circle cx="50" cy="50" r="15" fill="${center}" stroke="#0003"/></svg>`;
+  }
+  function plantGarden() {
+    const k = Math.min(innerWidth / 900, 1), colors = [["#ff6fa5", "#ffd54f"], ["#ffffff", "#ffb300"], ["#ffb347", "#7a3e00"], ["#c77dff", "#ffd54f"], ["#ff5e5e", "#ffd54f"], ["#ffe066", "#7a3e00"]];
+    [[3, 210, 250], [14, 150, 170], [25, 120, 110], [75, 120, 120], [86, 170, 190], [97, 220, 270]].forEach(([x, size, stem], i) => {
+      const [pc, cc] = colors[i % colors.length], s = size * Math.max(k, .55), h = stem * Math.max(k, .55);
+      const d = document.createElement("div"); d.className = "fl"; d.style.left = `calc(${x}% - ${s / 2}px)`; d.style.width = s + "px"; d.style.height = h + "px"; d.style.animationDelay = i * 0.25 + "s";
+      d.innerHTML = `<div class="sw" style="height:${h}px;animation-delay:${-i}s"><div class="stem" style="height:${h}px"></div><div class="leaf" style="left:50%;bottom:${h * .35}px"></div><div class="leaf" style="right:50%;bottom:${h * .55}px;transform:scaleX(-1)"></div>${bloomSVG(s, pc, cc)}</div>`;
+      $("garden").appendChild(d);
+    });
+  }
+
+  /* ---- 1. fake hacker intro ---- */
+  async function boot() {
+    const lines = ["> initializing surprise.exe ...", `> scanning for target: ${HIS_NAME.toUpperCase()} ...`, "> target found. birthday detected: DEC 10", "> loading gifts ........ 100%", "> WARNING: dangerous levels of love detected ❤", "> WARNING: cuteness overflow", "> SYSTEM FAILURE ..."];
+    for (const l of lines) { for (const ch of l) { $("term").textContent += ch; await sleep(22); } $("term").textContent += "\n"; await sleep(350); }
+    $("s0").classList.add("crash"); await sleep(1400);
+    document.body.classList.add("party"); $("s0").classList.remove("crash"); plantGarden();
+    $("hint").textContent = HINT; go("s1"); $("pw").focus();
+  }
+  boot();
+
+  /* ---- 2. password ---- */
+  function checkPw() {
+    if ($("pw").value.trim() === PASSWORD) { burst(180); setTimeout(() => go("s2"), 700); }
+    else { $("msg").textContent = "Wrong password 😜 try again!"; $("pw").classList.remove("shake"); void $("pw").offsetWidth; $("pw").classList.add("shake"); }
+  }
+  $("pw").addEventListener("keydown", e => { if (e.key === "Enter") checkPw(); });
+
+  /* ---- 3. reason cards ---- */
+  let seen = 0;
+  REASONS.forEach((r, i) => {
+    const d = document.createElement("div"); d.className = "card";
+    d.innerHTML = `<div><div class="face front">💖 ${i + 1}</div><div class="face back">${r}</div></div>`;
+    d.onclick = () => { if (!d.classList.contains("flip")) { d.classList.add("flip"); if (++seen === REASONS.length) $("toCake").style.display = "block"; } };
+    $("cards").appendChild(d);
+  });
+
+  /* ---- 4. blow out candles with mic (or tap) ---- */
+  let blown = false;
+  async function listenMic() {
+    try {
+      const st = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const ac = new (window.AudioContext || window.webkitAudioContext)(), an = ac.createAnalyser(), buf = new Uint8Array(an.fftSize);
+      ac.createMediaStreamSource(st).connect(an); let loud = 0;
+      (function chk() { if (blown) { st.getTracks().forEach(t => t.stop()); return; }
+        an.getByteTimeDomainData(buf); let m = 0; buf.forEach(v => m = Math.max(m, Math.abs(v - 128)));
+        loud = m > 60 ? loud + 1 : 0; if (loud > 6) blowOut(); else requestAnimationFrame(chk); })();
+    } catch (e) { $("blowtxt").textContent = "Tap the button to blow out the candles!"; }
+  }
+  function blowOut() {
+    if (blown) return; blown = true; $("cake").classList.add("out"); burst(240);
+    setTimeout(() => { go("s4"); burst(160); typeLetter(); }, 1600);
+  }
+
+  /* ---- 5. letter, photos, coupons ---- */
+  $("hbd").textContent = `Happy Birthday, ${HIS_NAME}! 🎂`;
+  function typeLetter() {
+    const el = $("letter"); let i = 0;
+    (function nx() { if (i <= LETTER.length) { el.textContent = LETTER.slice(0, i++); setTimeout(nx, 35); } else { el.classList.remove("cursor"); showMore(); } })();
+  }
+  function showMore() {
+    $("more").style.display = "flex"; $("more").style.animation = "fade 1s";
+    PHOTOS.forEach(p => { const im = document.createElement("img"); im.src = p; $("photos").appendChild(im); });
+    COUPONS.forEach(c => { const d = document.createElement("div"); d.className = "coupon hidden-c"; d.textContent = "🎟 Tap to scratch"; d.style.margin = "8px auto";
+      d.onclick = () => { d.classList.remove("hidden-c"); d.textContent = c; burst(60); }; $("coupons").appendChild(d); });
+    fireworks();
+  }
+
+  /* floating hearts */
+  setInterval(() => { if (!document.body.classList.contains("party")) return; const h = document.createElement("div"); h.className = "heart";
+    h.textContent = ["💖", "💗", "💕", "✨"][Math.floor(Math.random() * 4)]; h.style.left = Math.random() * 100 + "vw"; h.style.animationDuration = 6 + Math.random() * 6 + "s";
+    document.body.appendChild(h); setTimeout(() => h.remove(), 12000); }, 600);
+</script>
+</body>
+</html>
